@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verdigris — Chatbot to Proactive AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #FFFFFE;
+      --ink: #0F0F10;
+      --grey: #9BA1A5;
+      --mid:  #51565A;
+      --border: rgba(0,0,0,0.08);
+      --card-bg: #FFFFFE;
+      --label-size: 11px;
+      --body-size: 16px;
+      --heading-size: clamp(28px, 4vw, 48px);
+      --section-header-size: clamp(18px, 2.2vw, 22px);
+      --content-max: 820px;
+      --side-col: 160px;
+      --page-side: 80px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Sora', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── Sticky left nav ── */
+    #side-nav {
+      position: fixed;
+      left: var(--page-side);
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    #side-nav.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #side-nav button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 2px 0;
+      text-align: left;
+      font-family: 'Sora', sans-serif;
+      font-size: var(--label-size);
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--grey);
+      transition: color 0.25s ease, font-weight 0.15s ease;
+      line-height: 1.6;
+      white-space: nowrap;
+    }
+    #side-nav button.active {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* ── Page wrapper ── */
+    .page {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 var(--page-side);
+    }
+
+    /* ── Hero / header ── */
+    .hero {
+      padding: 100px 0 60px;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .hero-meta img {
+      height: 22px;
+      width: auto;
+    }
+    .hero-meta span {
+      font-size: var(--label-size);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--grey);
+    }
+    .hero h1 {
+      font-size: var(--heading-size);
+      font-weight: 400;
+      line-height: 1.2;
+      max-width: 780px;
+      margin-bottom: 32px;
+    }
+    .hero-summary {
+      font-size: var(--section-header-size);
+      font-weight: 400;
+      line-height: 1.5;
+      color: var(--mid);
+      max-width: var(--content-max);
+      margin-bottom: 48px;
+    }
+    .hero-image {
+      width: 100%;
+      max-width: 680px;
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 0 auto 48px;
+      display: block;
+    }
+    .hero-image img { width: 100%; display: block; }
+
+    /* meta grid */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      border-top: 1px solid var(--border);
+      padding-top: 40px;
+    }
+    .meta-row {
+      display: flex;
+      gap: 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      grid-column: 1 / -1;
+    }
+    .meta-label {
+      font-size: var(--label-size);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--grey);
+      width: 120px;
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+    .meta-value {
+      font-size: var(--body-size);
+      color: var(--ink);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+    }
+    .meta-value .dot { color: var(--grey); }
+
+    .impact-chips {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .chip {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      border-left: 1px solid var(--ink);
+      padding: 12px 20px;
+    }
+    .chip-num { font-size: 28px; font-weight: 500; }
+    .chip-label { font-size: 12px; font-weight: 300; color: var(--mid); }
+
+    /* ── Sections ── */
+    .section-wrap {
+      display: grid;
+      grid-template-columns: var(--side-col) 1fr;
+      gap: 40px;
+      padding: 80px 0;
+      border-bottom: 1px solid var(--border);
+      max-width: 880px;
+      margin: 0 auto;
+    }
+    .section-label-col {
+      /* sticky behaviour */
+      position: sticky;
+      top: 40px;
+      align-self: start;
+      height: fit-content;
+    }
+    .section-label {
+      font-size: var(--label-size);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--grey);
+      font-weight: 400;
+    }
+    .section-body { min-width: 0; }
+    .section-header {
+      font-size: var(--section-header-size);
+      font-weight: 400;
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+    .body-text {
+      font-size: var(--body-size);
+      color: var(--mid);
+      line-height: 1.7;
+      margin-bottom: 16px;
+    }
+
+    /* ── Quote card ── */
+    .quote-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      display: flex;
+      gap: 28px;
+      align-items: flex-start;
+      margin-top: 24px;
+    }
+    .quote-card img {
+      width: 55px;
+      flex-shrink: 0;
+    }
+    .quote-text {
+      font-size: var(--body-size);
+      line-height: 1.7;
+      color: var(--ink);
+      margin-bottom: 10px;
+    }
+    .quote-attr {
+      font-size: 14px;
+      color: var(--mid);
+    }
+
+    /* ── Problem image ── */
+    .section-img {
+      width: 100%;
+      border-radius: 12px;
+      margin-top: 24px;
+      display: block;
+    }
+
+    /* ── Solution rows ── */
+    .solution-row {
+      display: grid;
+      grid-template-columns: 30% 1fr;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .solution-row:last-child { border-bottom: none; }
+    .solution-row-label {
+      font-size: var(--label-size);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--grey);
+      padding-top: 2px;
+    }
+    .solution-row-body {
+      font-size: var(--body-size);
+      color: var(--mid);
+      line-height: 1.7;
+    }
+
+    /* ── Solution media grid ── */
+    .media-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 28px;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .media-grid img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+    .media-pill {
+      background: #C7EEEB;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 120px;
+      font-size: 28px;
+      font-weight: 600;
+      color: #0A3A3A;
+    }
+
+    /* ── Research cards ── */
+    .research-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 28px;
+    }
+    .research-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .research-card img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+    }
+    .research-card-title {
+      font-size: 15px;
+      font-weight: 500;
+    }
+    .research-card-sub {
+      font-size: 12px;
+      color: var(--grey);
+      margin-top: 2px;
+    }
+    .research-card-body {
+      font-size: 14px;
+      color: var(--mid);
+      line-height: 1.6;
+    }
+
+    /* ── JTBD cards ── */
+    .jtbd-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 28px;
+    }
+    .jtbd-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .jtbd-title {
+      font-size: 15px;
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+    .jtbd-body {
+      font-size: var(--body-size);
+      color: var(--mid);
+      line-height: 1.7;
+    }
+
+    /* ── Design decisions table ── */
+    .dd-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      margin-top: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .dd-row {
+      display: grid;
+      grid-template-columns: 1fr 40px 1fr;
+      gap: 16px;
+      align-items: center;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .dd-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .dd-old {
+      font-size: var(--body-size);
+      color: var(--grey);
+      text-decoration: line-through;
+      line-height: 1.6;
+    }
+    .dd-arrow {
+      text-align: center;
+      font-size: 18px;
+      color: var(--grey);
+    }
+    .dd-new {
+      font-size: var(--body-size);
+      font-weight: 300;
+      line-height: 1.6;
+    }
+
+    /* ── Iterations ── */
+    .iterations-img {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-top: 28px;
+    }
+    .iterations-img img {
+      width: 100%;
+      border-radius: 10px;
+      display: block;
+    }
+
+    /* ── Reflection ── */
+    .reflection-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      margin-top: 28px;
+    }
+    .reflection-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+    }
+    .reflection-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .reflection-title {
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.5;
+    }
+    .reflection-body {
+      font-size: 14px;
+      font-weight: 300;
+      color: var(--mid);
+      line-height: 1.7;
+    }
+
+    /* ── Footer ── */
+    footer {
+      padding: 60px 0;
+      text-align: center;
+      font-size: 13px;
+      color: var(--grey);
+      border-top: 1px solid var(--border);
+      margin-top: 40px;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      :root {
+        --page-side: 24px;
+      }
+      #side-nav { display: none; }
+      .section-wrap {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 60px 0;
+      }
+      .section-label-col { position: static; }
+      .meta-grid { grid-template-columns: 1fr; }
+      .research-grid { grid-template-columns: 1fr; }
+      .reflection-row { grid-template-columns: 1fr; }
+      .dd-row { grid-template-columns: 1fr; }
+      .dd-arrow { display: none; }
+      .media-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Sticky left nav ── -->
+<nav id="side-nav">
+  <button data-section="context">Context</button>
+  <button data-section="problem">Problem</button>
+  <button data-section="solution">Solution</button>
+  <button data-section="research">Research</button>
+  <button data-section="jobs-to-be-done">Jobs to be done</button>
+  <button data-section="design-decisions">Design Decisions</button>
+  <button data-section="iterations">Iterations</button>
+  <button data-section="reflection">Reflection</button>
+</nav>
+
+<!-- ── Page ── -->
+<div class="page">
+
+  <!-- HERO -->
+  <header class="hero" id="top">
+    <div class="hero-meta">
+      <img src="https://framerusercontent.com/images/VJoJ7ncz2kAad3BjabOUDZTcUwA.png" alt="Verdigris logo" />
+      <span>| Sep – Dec '25</span>
+    </div>
+    <h1>Chatbot to Proactive AI</h1>
+    <p class="hero-summary">
+      Verdigris asked us to validate a chatbot created for data centre technicians.
+      Our research showed it was not helping technicians — so, I designed the replacement:
+      a proactive, push-first AI alert system built for the technician, not the dashboard.
+    </p>
+    <figure class="hero-image">
+      <img src="https://framerusercontent.com/images/fBKbjrt4GzWgEcH5tkd0TmPU2pw.png" alt="Arc AI assistant interface" />
+    </figure>
+    <div class="meta-grid">
+      <div class="meta-row">
+        <span class="meta-label">Role</span>
+        <div class="meta-value">
+          <span>UX Researcher</span>
+          <span class="dot">•</span>
+          <span>Only UX &amp; Brand Designer</span>
+          <span class="dot">•</span>
+          <span>Design System</span>
+        </div>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">What I did</span>
+        <div class="meta-value">
+          <span>Usability testing</span>
+          <span class="dot">•</span>
+          <span>Contextual Inquiry</span>
+          <span class="dot">•</span>
+          <span>0–1 AI interface design</span>
+        </div>
+      </div>
+      <div class="meta-row">
+        <span class="meta-label">Team</span>
+        <div class="meta-value">
+          <span>Researchers (4)</span>
+          <span class="dot">•</span>
+          <span>Designer</span>
+          <span class="dot">•</span>
+          <span>Engineer</span>
+          <span class="dot">•</span>
+          <span>PM</span>
+        </div>
+      </div>
+      <div class="meta-row" style="border-bottom:none;">
+        <span class="meta-label">Impact</span>
+        <div class="impact-chips">
+          <div class="chip"><span class="chip-num">9</span><span class="chip-label">Usability Studies</span></div>
+          <div class="chip"><span class="chip-num">2</span><span class="chip-label">Contextual Inquiries</span></div>
+          <div class="chip"><span class="chip-num">1</span><span class="chip-label">Product Pivot</span></div>
+          <div class="chip"><span class="chip-num">New</span><span class="chip-label">AI Product</span></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTEXT -->
+  <section id="context" class="section-wrap">
+    <div class="section-label-col">
+      <span class="section-label">Context</span>
+    </div>
+    <div class="section-body">
+      <p class="section-header">
+        Verdigris makes AI sensors that detect equipment degradation in data centres before failure.
+        Their dashboard was built for executives — not the technicians on the floor.
+        A tablet chatbot seemed like a way to bridge that gap. It didn't work.
+      </p>
+      <div class="quote-card">
+        <img src="https://framerusercontent.com/images/aeqnveS2axUpNWa1oGSiAI6pEvQ.png" alt="Jimit Shah" />
+        <div>
+          <p class="quote-text">
+            "We are testing this chatbot because a lot of the data centre technicians do not know
+            what to do with the data itself. They don't know how to analyze the data.
+            They just want the building to run efficiently."
+          </p>
+          <p class="quote-attr">Jimit Shah, Head of Product @ Verdigris</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEM -->
+  <section id="problem" class="section-wrap">
+    <div class="section-label-col">
+      <span class="section-label">Problem</span>
+    </div>
+    <div class="section-body">
+      <p class="section-header">
+        The AI had the knowledge. The interface expected users to know how to use it.
+      </p>
+      <img
+        class="section-img"
+        src="https://framerusercontent.com/images/x6pQSH4ZagPbZ5QDeALIsEX4oTw.png"
+        alt="FDD Copilot prototype — annotated with usability issues"
+      />
+    </div>
+  </section>
+
+  <!-- SOLUTION -->
+  <section id="solution" class="section-wrap">
+    <div class="section-label-col">
+      <span class="section-label">Solution</span>
+    </div>
+    <div class="section-body">
+      <p class="section-header">Arc — The proactive AI assistant.</p>
+      <div class="solution-row">
+        <span class="solution-row-label">The gap we addressed</span>
+        <p class="solution-row-body">
+          Predictive alert sent before failure occurs. Verdigris' technology could detect issues
+          early, but the dashboard made them hard to read and track in real time — specifically
+          for data center users.
+        </p>
+      </div>
+      <div class="solution-row">
+        <span class="solution-row-label">The system</span>
+        <p class="solution-row-body">
+          Arc is a proactive alerting system that surfaces issues early, tells technicians how to
+          respond, and automates the fix.
+        </p>
+      </div>
+      <div class="solution-row">
+        <span class="solution-row-label">Key addition</span>
+        <p class="solution-row-body">
+          Structured handoffs so issue management stays continuous across shifts as technicians change.
+        </p>
+      </div>
+      <div class="media-grid">
+        <img src="https://framerusercontent.com/images/tMXFDPqiWPGjmYUoYOmeA4ooWw.png" alt="Arc alert screen" />
+        <div class="media-pill">Arc</div>
+        <div style="background:#0A3A3A;border-radius:6px;padding:20px;display:flex;flex-direction:column;gap:10px;justify-content:center;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span style="background:rgba(255,255,255,0.12);color:#fff;font-size:12px;padding:6px 12px;border-radius:6px;">Contextual</span>
+            <span style="background:rgba(255,255,255,0.12);color:#fff;font-size:12px;padding:6px 12px;border-radius:6px;">Trustworthy</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span style="background:rgba(255,255,255,0.12);color:#fff;font-size:12px;padding:6px 12px;border-radius:6px;">Proactive</span>
+            <span style="background:rgba(255,255,255,0.12);color:#fff;font-size:12px;padding:6px 12px;border-radius:6px;">Confident</span>
+          </div>
+        </div>
+        <img src="https://framerusercontent.com/images/r0L9JPxxVG1QnXoBYuTaVV5TaAs.png" alt="Arc dashboard" />
+      </div>
+    </div>
+  </section>
+
+  <!-- RESEARCH -->
+  <section id="research" class="section-wrap">
+    <div class="section-label-col">
+      <span class="section-label">Research</span>
+    </div>
+    <div class="section-body">
+      <p class="section-header">
+        The chatbot failed to pique the interest of data center technicians because it added
+        friction to their process and did not help them.
+      </p>
+      <p class="body-text">
+        We ran moderated usability tests with 9 technicians and contextual inquiries with 2
+        data centre technicians to identify their daily workflows and surface their needs.
+      </p>
+      <div class="research-grid">
+        <div class="research-card">
+          <img src="https://framerusercontent.com/images/cthqUxD17Jb9TL8OJsSNziwg.png" alt="" />
+          <div>
+            <div class="research-card-title">Glanceability</div>
+            <div class="research-card-sub">8/9 participants</div>
+          </div>
+          <p class="research-card-body">
+            Dense text, no hierarchy — technicians could not scan while standing at a panel.
+          </p>
+        </div>
+        <div class="research-card">
+          <img src="https://framerusercontent.com/images/2jJ3qADtctaYQ8uHFUSZVS01GNk.png" alt="" />
+          <div>
+            <div class="research-card-title">Actionability</div>
+            <div class="research-card-sub">8/9 participants</div>
+          </div>
+          <p class="research-card-body">
+            The chatbot surfaced problems without advising on what to do with the data.
+          </p>
+        </div>
+        <div class="research-card">
+          <img src="https://framerusercontent.com/images/yxV7RrYwxGD6wgJE4MY8Di4xg58.png" alt="" />
+          <div>
+            <div class="research-card-title">Trust</div>
+            <div class="research-card-sub">9/9 participants</div>
+          </div>
+          <p class="research-card-body">
+            Most participants were not AI savvy, did not trust the data, and asked for its source.
+          </p>
+        </div>
+        <div class="research-card">
+          <img src="https://framerusercontent.com/images/j8DvbrVWkpySf1a3PMYKGv6J8Q.png" alt="" />
+          <div>
+            <div class="research-card-title">Focus</div>
+            <div class="research-card-sub">9/9 participants</div>
+          </div>
+          <p class="research-card-body">
+            Blank prompt, open-ended chat interface. Technicians didn't know what to ask.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- JOBS TO BE DONE -->
+  <section id="jobs-to-be-done" class="section-wrap">
+    <div class="section-label-col">
+      <span class="section-label">Jobs to be done</span>
+    </div>
+    <div class="section-body">
+      <p class="section-header">
+        What technicians and energy managers actually need from AI.
+      </p>
+      <div class="jtbd-list">
+        <div class="jtbd-card">
+          <div class="jtbd-title">Triage</div>
+          <p class="jtbd-body">
+            When I'm between buildings, I need to see which ones need attention right now
+            so I can respond to the most urgent issue first.
+          </p>
+        </div>
+        <div class="jtbd-card">
+          <div class="jtbd-title">Diagnose + Act</div>
+          <p class="jtbd-body">
+            When the AI flags an anomaly, I need to know what's wrong, its seriousness, and what
+            to do so I can fix it without interpreting raw data.
+          </p>
+        </div>
+        <div class="jtbd-card">
+          <div class="jtbd-title">Hand Off</div>
+          <p class="jtbd-body">
+            When my shift ends, I need to pass context to the next operator so they can pick up
+            where I left off without starting over.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DESIGN DECISIONS -->
+  <section id="design-decisions" class="section-wrap">
+    <div class="section-label-col">
+      <span class="section-label">Design Decisions</span>
+    </div>
+    <div class="section-body">
+      <p class="section-header">
+        As the sole designer, I replaced the chatbot with a proactive, notification-first alert system.
+      </p>
+      <p class="body-text">
+        AI can predict when systems fail, but the chat interface waits for the right query to surface that —
+        making poor use of the technology. Our research showed that data center technicians are in
+        fast-paced, high-stakes conditions on iPads/phones, and they are not electrical engineers
+        with the knowledge to read dashboards and analyze next steps. They need a tool that
+        analyzes dashboards quickly and surfaces next steps.
+      </p>
+      <div class="dd-card">
+        <div class="dd-row">
+          <span class="dd-old">User types a question into a chatbot</span>
+          <span class="dd-arrow">→</span>
+          <span class="dd-new">App sends a push notification when something goes wrong</span>
+        </div>
+        <div class="dd-row">
+          <span class="dd-old">Desktop-only dashboard</span>
+          <span class="dd-arrow">→</span>
+          <span class="dd-new">iPad and phone app for operators in the field</span>
+        </div>
+        <div class="dd-row">
+          <span class="dd-old">Open-ended text box with no starting point</span>
+          <span class="dd-arrow">→</span>
+          <span class="dd-new">Chat only opens for one specific alert at a time</span>
+        </div>
+        <div class="dd-row">
+          <span class="dd-old">AI gives answers with no source</span>
+          <span class="dd-arrow">→</span>
+          <span class="dd-new">Every answer shows which sensor, what time window + a confidence %</span>
+        </div>
+        <div class="dd-row">
+          <span class="dd-old">Tells you what's wrong, then stops</span>
+          <span class="dd-arrow">→</span>
+          <span class="dd-new">Tells you what's wrong, suggests a fix, and lets you schedule it</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ITERATIONS -->
+  <section id="iterations" class="section-wrap">
+    <div class="section-label-col">
+      <span class="section-label">Iterations</span>
+    </div>
+    <div class="section-body">
+      <p class="section-header">
+        We recommended against the thing the client was testing. No free-form chatbot or
+        augmenting the existing dashboard with AI.
+      </p>
+      <p class="body-text">
+        We iterated on layout. The problem was the interaction model. An open prompt still put
+        the analysis burden on technicians. Embedding alerts into the existing dashboard was closer,
+        but operators are not at desks. Verdigris already had a dashboard. What they needed was an
+        assistant that helped them bypass it.
+      </p>
+      <div class="iterations-img">
+        <img src="https://framerusercontent.com/images/nIR2E2f9yCnv1jAfbmuqKYxyAY.png" alt="Iteration sketches and wireframes" />
+      </div>
+    </div>
+  </section>
+
+  <!-- REFLECTION -->
+  <section id="reflection" class="section-wrap" style="border-bottom:none;">
+    <div class="section-label-col">
+      <span class="section-label">Reflection</span>
+    </div>
+    <div class="section-body">
+      <div class="reflection-card">
+        <div class="reflection-row">
+          <p class="reflection-title">Not every AI product needs to be conversational.</p>
+          <p class="reflection-body">
+            The AI already knew what was wrong. But the technicians did not know its capabilities,
+            which was hiding behind the right query, waiting to be asked.
+          </p>
+        </div>
+        <div class="reflection-row">
+          <p class="reflection-title">The best AI interface is the one the user never has to learn.</p>
+          <p class="reflection-body">
+            We framed it as avoiding costly misalignment rather than invalidating their work.
+            The AI layer is still there — it moved from the interaction surface to the
+            intelligence layer underneath.
+          </p>
+        </div>
+        <div class="reflection-row">
+          <p class="reflection-title">Research is most powerful when it changes the direction, not just the design.</p>
+          <p class="reflection-body">
+            Our findings didn't improve the chatbot. They convinced Verdigris not to ship it.
+            That's the more honest outcome — and the more valuable one.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /page -->
+
+<footer>
+  <div class="page">Verdigris — Chatbot to Proactive AI &nbsp;·&nbsp; Sep–Dec 2025</div>
+</footer>
+
+<script>
+  (function () {
+    const nav = document.getElementById('side-nav');
+    const buttons = nav.querySelectorAll('button');
+    const sections = Array.from(buttons).map(btn =>
+      document.getElementById(btn.dataset.section)
+    );
+
+    // Show/hide nav: visible only after the hero header
+    const hero = document.querySelector('header.hero');
+    let heroBottom = 0;
+
+    function measureHero() {
+      heroBottom = hero.getBoundingClientRect().bottom + window.scrollY;
+    }
+    measureHero();
+    window.addEventListener('resize', measureHero);
+
+    function updateNav() {
+      const scrollY = window.scrollY;
+
+      // Show nav only after scrolling past the hero
+      if (scrollY + window.innerHeight * 0.15 > heroBottom) {
+        nav.classList.add('visible');
+      } else {
+        nav.classList.remove('visible');
+      }
+
+      // Active section: whichever section top is above 40% of viewport
+      const threshold = window.innerHeight * 0.4;
+      let active = -1;
+      sections.forEach((sec, i) => {
+        if (!sec) return;
+        if (sec.getBoundingClientRect().top <= threshold) active = i;
+      });
+
+      buttons.forEach((btn, i) => {
+        btn.classList.toggle('active', i === active);
+      });
+    }
+
+    window.addEventListener('scroll', updateNav, { passive: true });
+    updateNav();
+
+    // Click to scroll
+    buttons.forEach((btn, i) => {
+      btn.addEventListener('click', () => {
+        const sec = sections[i];
+        if (!sec) return;
+        const top = sec.getBoundingClientRect().top + window.scrollY - 60;
+        window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      });
+    });
+  })();
+</script>
+</body>
+</html>
