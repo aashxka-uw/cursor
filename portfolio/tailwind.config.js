@@ -1,0 +1,126 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: [
+    "./index.html",
+    "./src/**/*.{js,ts,jsx,tsx}",
+  ],
+  theme: {
+    extend: {
+      fontFamily: {
+        mono: ["'JetBrains Mono'", "'SF Mono'", "'Fira Code'", 'monospace'],
+      },
+      colors: {
+        primary: {
+          100: '#333333',
+          200: '#666666',
+          300: '#999999',
+          400: '#cccccc',
+          500: '#FFFFFF',
+          600: '#f8f7f7',
+          700: '#f8f7f7',
+          800: '#f8f7f7',
+          900: '#f8f7f7',
+        },
+        secondary: {
+          100: '#0f0f0f',
+          200: '#0f0f0f',
+          300: '#0f0f0f',
+          400: '#141414',
+          500: '#1a1a1a',
+          600: '#4b4444',
+          700: '#7b6f6f',
+          800: '#a89f9f',
+          900: '#d3cfcf',
+        },
+        accent: {
+          100: '#330c00',
+          200: '#661800',
+          300: '#992400',
+          400: '#cc3000',
+          500: '#FF3B00',
+          600: '#f16a41',
+          700: '#ea957b',
+          800: '#eabcae',
+          900: '#f1e0da',
+        },
+        surface: {
+          1: '#4f4f47',
+          2: '#8d8d81',
+          3: '#c6c6c0',
+        },
+        text: {
+          primary: '#eeeee8',
+          secondary: '#bbbbb4',
+          tertiary: '#88887e',
+          disabled: '#55554e',
+        },
+        bg: '#111110',
+      },
+      borderRadius: {
+        DEFAULT: '0px',
+        none: '0px',
+        sm: '0px',
+        md: '0px',
+        lg: '0px',
+        xl: '0px',
+        '2xl': '0px',
+        full: '0px',
+      },
+      spacing: {
+        '4xs': '3px',
+        '3xs': '5px',
+        '2xs': '8px',
+        xs: '10px',
+        sm: '15px',
+        md: '20px',
+        lg: '30px',
+        xl: '40px',
+        '2xl': '60px',
+        '3xl': '80px',
+        '4xl': '120px',
+      },
+      maxWidth: {
+        container: '1200px',
+        content: '1170px',
+      },
+      fontSize: {
+        overline: ['10px', { lineHeight: '12px', letterSpacing: '0.1em' }],
+        caption: ['12px', { lineHeight: '20px', letterSpacing: '0.01em' }],
+        body: ['16px', { lineHeight: '28px', letterSpacing: '0em' }],
+        subhead: ['22px', { lineHeight: '32px', letterSpacing: '0em' }],
+        title: ['28px', { lineHeight: '36px', letterSpacing: '-0.01em' }],
+        headline: ['38px', { lineHeight: '48px', letterSpacing: '-0.015em' }],
+        display: ['50px', { lineHeight: '60px', letterSpacing: '-0.02em' }],
+      },
+      transitionTimingFunction: {
+        snappy: 'cubic-bezier(0,.9,.1,1)',
+      },
+      transitionDuration: {
+        micro: '40ms',
+        base: '60ms',
+        medium: '100ms',
+        large: '150ms',
+      },
+      animation: {
+        'fade-in': 'fadeIn 150ms cubic-bezier(0,.9,.1,1) forwards',
+        'slide-up': 'slideUp 150ms cubic-bezier(0,.9,.1,1) forwards',
+        'blink': 'blink 1s step-end infinite',
+      },
+      keyframes: {
+        fadeIn: {
+          from: { opacity: '0' },
+          to: { opacity: '1' },
+        },
+        slideUp: {
+          from: { opacity: '0', transform: 'translateY(20px)' },
+          to: { opacity: '1', transform: 'translateY(0)' },
+        },
+        blink: {
+          '0%, 100%': { opacity: '1' },
+          '50%': { opacity: '0' },
+        },
+      },
+    },
+  },
+  plugins: [],
+}
