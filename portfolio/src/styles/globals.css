@@ -1,0 +1,368 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   CSS Custom Properties — Design System Tokens
+   ============================================================ */
+:root {
+  /* Colors — Primary */
+  --color-primary-100: #333333;
+  --color-primary-200: #666666;
+  --color-primary-300: #999999;
+  --color-primary-400: #cccccc;
+  --color-primary-500: #ffffff;
+  --color-primary-600: #f8f7f7;
+  --color-primary-700: #f8f7f7;
+  --color-primary-800: #f8f7f7;
+  --color-primary-900: #f8f7f7;
+
+  /* Colors — Secondary */
+  --color-secondary-100: #0f0f0f;
+  --color-secondary-200: #0f0f0f;
+  --color-secondary-300: #0f0f0f;
+  --color-secondary-400: #141414;
+  --color-secondary-500: #1a1a1a;
+  --color-secondary-600: #4b4444;
+  --color-secondary-700: #7b6f6f;
+  --color-secondary-800: #a89f9f;
+  --color-secondary-900: #d3cfcf;
+
+  /* Colors — Accent */
+  --color-accent-100: #330c00;
+  --color-accent-200: #661800;
+  --color-accent-300: #992400;
+  --color-accent-400: #cc3000;
+  --color-accent-500: #ff3b00;
+  --color-accent-600: #f16a41;
+  --color-accent-700: #ea957b;
+  --color-accent-800: #eabcae;
+  --color-accent-900: #f1e0da;
+
+  /* Background & Surfaces */
+  --color-bg: #111110;
+  --color-surface-1: #4f4f47;
+  --color-surface-2: #8d8d81;
+  --color-surface-3: #c6c6c0;
+  --color-card-bg: #1a1a19;
+  --color-card-bg-2: #222221;
+
+  /* Text */
+  --color-text-primary: #eeeee8;
+  --color-text-secondary: #bbbbb4;
+  --color-text-tertiary: #88887e;
+  --color-text-disabled: #55554e;
+
+  /* Borders */
+  --border-base: rgba(255, 255, 255, 0.3);
+  --border-divider: rgba(255, 255, 255, 0.15);
+  --border-hover: rgba(255, 255, 255, 0.45);
+  --border-focus: rgba(255, 255, 255, 0.6);
+
+  /* Overlays */
+  --overlay-backdrop: rgba(0, 0, 0, 0.6);
+  --overlay-uniform: rgba(0, 0, 0, 0.35);
+
+  /* Semantic */
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+  --color-error: #ef4444;
+  --color-info: #3b82f6;
+
+  /* Interactive */
+  --interactive-primary-hover: #ebebeb;
+  --interactive-primary-active: #d9d9d9;
+  --interactive-ghost-hover: rgba(255, 255, 255, 0.08);
+
+  /* Typography */
+  --font-heading: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
+  --font-body: 'JetBrains Mono', 'SF Mono', 'Fira Code', monospace;
+
+  /* Type Scale */
+  --text-overline-size: 10px;
+  --text-overline-weight: 500;
+  --text-overline-lh: 12px;
+  --text-overline-ls: 0.1em;
+
+  --text-caption-size: 12px;
+  --text-caption-weight: 400;
+  --text-caption-lh: 20px;
+  --text-caption-ls: 0.01em;
+
+  --text-body-size: 16px;
+  --text-body-weight: 400;
+  --text-body-lh: 28px;
+  --text-body-ls: 0em;
+
+  --text-subhead-size: 22px;
+  --text-subhead-weight: 500;
+  --text-subhead-lh: 32px;
+  --text-subhead-ls: 0em;
+
+  --text-title-size: 28px;
+  --text-title-weight: 600;
+  --text-title-lh: 36px;
+  --text-title-ls: -0.01em;
+
+  --text-headline-size: 38px;
+  --text-headline-weight: 700;
+  --text-headline-lh: 48px;
+  --text-headline-ls: -0.015em;
+
+  --text-display-size: 50px;
+  --text-display-weight: 700;
+  --text-display-lh: 60px;
+  --text-display-ls: -0.02em;
+
+  /* Spacing */
+  --space-4xs: 3px;
+  --space-3xs: 5px;
+  --space-2xs: 8px;
+  --space-xs: 10px;
+  --space-sm: 15px;
+  --space-md: 20px;
+  --space-lg: 30px;
+  --space-xl: 40px;
+  --space-2xl: 60px;
+  --space-3xl: 80px;
+  --space-4xl: 120px;
+
+  /* Layout */
+  --layout-max-width: 1200px;
+  --layout-gutter: 15px;
+  --layout-margin: 15px;
+
+  /* Components */
+  --btn-height-sm: 30px;
+  --btn-height-md: 40px;
+  --btn-height-lg: 50px;
+  --input-height: 40px;
+  --input-padding-x: 12px;
+
+  /* Motion */
+  --ease-enter: cubic-bezier(0, 0.9, 0.1, 1);
+  --ease-exit: linear;
+  --dur-micro: 40ms;
+  --dur-base: 60ms;
+  --dur-medium: 100ms;
+  --dur-large: 150ms;
+}
+
+/* ============================================================
+   Base Reset
+   ============================================================ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+  font-size: var(--text-body-size);
+  font-weight: var(--text-body-weight);
+  line-height: var(--text-body-lh);
+  letter-spacing: var(--text-body-ls);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+  border: none;
+  background: none;
+}
+
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+
+/* ============================================================
+   Typography Utility Classes
+   ============================================================ */
+.text-overline {
+  font-family: var(--font-heading);
+  font-size: var(--text-overline-size);
+  font-weight: var(--text-overline-weight);
+  line-height: var(--text-overline-lh);
+  letter-spacing: var(--text-overline-ls);
+  text-transform: uppercase;
+}
+
+.text-caption {
+  font-family: var(--font-body);
+  font-size: var(--text-caption-size);
+  font-weight: var(--text-caption-weight);
+  line-height: var(--text-caption-lh);
+  letter-spacing: var(--text-caption-ls);
+}
+
+.text-body {
+  font-family: var(--font-body);
+  font-size: var(--text-body-size);
+  font-weight: var(--text-body-weight);
+  line-height: var(--text-body-lh);
+  letter-spacing: var(--text-body-ls);
+}
+
+.text-subhead {
+  font-family: var(--font-heading);
+  font-size: var(--text-subhead-size);
+  font-weight: var(--text-subhead-weight);
+  line-height: var(--text-subhead-lh);
+  letter-spacing: var(--text-subhead-ls);
+}
+
+.text-title {
+  font-family: var(--font-heading);
+  font-size: var(--text-title-size);
+  font-weight: var(--text-title-weight);
+  line-height: var(--text-title-lh);
+  letter-spacing: var(--text-title-ls);
+}
+
+.text-headline {
+  font-family: var(--font-heading);
+  font-size: var(--text-headline-size);
+  font-weight: var(--text-headline-weight);
+  line-height: var(--text-headline-lh);
+  letter-spacing: var(--text-headline-ls);
+}
+
+.text-display {
+  font-family: var(--font-heading);
+  font-size: var(--text-display-size);
+  font-weight: var(--text-display-weight);
+  line-height: var(--text-display-lh);
+  letter-spacing: var(--text-display-ls);
+}
+
+/* ============================================================
+   Layout Container
+   ============================================================ */
+.container {
+  max-width: var(--layout-max-width);
+  margin: 0 auto;
+  padding: 0 var(--layout-margin);
+}
+
+/* ============================================================
+   Scroll Reveal Animations
+   ============================================================ */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity var(--dur-large) var(--ease-enter),
+              transform var(--dur-large) var(--ease-enter);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ============================================================
+   Reduced Motion
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ============================================================
+   Modal Animation
+   ============================================================ */
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ============================================================
+   Scrollbar Styling
+   ============================================================ */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-surface-1);
+  border-radius: 0;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-surface-2);
+}
+
+/* ============================================================
+   Selection
+   ============================================================ */
+::selection {
+  background-color: var(--color-accent-500);
+  color: var(--color-accent-100);
+}
+
+/* ============================================================
+   Focus Visible (global)
+   ============================================================ */
+:focus-visible {
+  outline: 2px solid var(--color-accent-500);
+  outline-offset: 2px;
+}
